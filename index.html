@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Form Validator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background:#f4f6fb;
+      margin:0;
+      padding:20px;
+      display:flex;
+      justify-content:center;
+    }
+    .card {
+      background:#fff;
+      padding:20px 24px;
+      border-radius:8px;
+      max-width:400px;
+      width:100%;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top:0;
+      text-align:center;
+    }
+    .field {
+      margin-bottom:12px;
+    }
+    label {
+      display:block;
+      margin-bottom:4px;
+      font-size:14px;
+    }
+    input {
+      width:100%;
+      padding:7px;
+      border:1px solid #ccc;
+      border-radius:4px;
+      box-sizing:border-box;
+    }
+    input.error {
+      border-color:#e53935;
+    }
+    .error-msg {
+      font-size:12px;
+      color:#e53935;
+      height:14px;      /* keeps layout stable */
+      margin-top:3px;
+    }
+    .buttons {
+      display:flex;
+      gap:8px;
+      justify-content:flex-end;
+      margin-top:10px;
+    }
+    button {
+      padding:7px 14px;
+      border:none;
+      border-radius:4px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .btn-primary {
+      background:#1565c0;
+      color:#fff;
+    }
+    .btn-reset {
+      background:#eee;
+      color:#333;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Registration</h2>
+
+    <form id="registerForm">
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name">
+        <div class="error-msg" id="nameError"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="text" id="email">
+        <div class="error-msg" id="emailError"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password (min 6 chars)</label>
+        <input type="password" id="password">
+        <div class="error-msg" id="passwordError"></div>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm Password</label>
+        <input type="password" id="confirm">
+        <div class="error-msg" id="confirmError"></div>
+      </div>
+
+      <div class="buttons">
+        <button type="reset" class="btn-reset">Clear</button>
+        <button type="submit" class="btn-primary">Register</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmInput = document.getElementById("confirm");
+
+    const nameError = document.getElementById("nameError");
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
+    const confirmError = document.getElementById("confirmError");
+
+    function isValidEmail(value) {
+      return /\S+@\S+\.\S+/.test(value);
+    }
+
+    function showError(input, errorElement, message) {
+      errorElement.textContent = message;
+      input.classList.add("error");
+    }
+
+    function clearError(input, errorElement) {
+      errorElement.textContent = "";
+      input.classList.remove("error");
+    }
+
+    // Validate on submit
+    form.addEventListener("submit", function (e) {
+      let valid = true;
+
+      // clear all previous errors
+      clearError(nameInput, nameError);
+      clearError(emailInput, emailError);
+      clearError(passwordInput, passwordError);
+      clearError(confirmInput, confirmError);
+
+      // Name
+      if (nameInput.value.trim() === "") {
+        showError(nameInput, nameError, "Name is required");
+        valid = false;
+      }
+
+      // Email
+      if (emailInput.value.trim() === "") {
+        showError(emailInput, emailError, "Email is required");
+        valid = false;
+      } else if (!isValidEmail(emailInput.value.trim())) {
+        showError(emailInput, emailError, "Enter a valid email");
+        valid = false;
+      }
+
+      // Password
+      if (passwordInput.value.trim().length < 6) {
+        showError(passwordInput, passwordError, "At least 6 characters");
+        valid = false;
+      }
+
+      // Confirm password
+      if (confirmInput.value.trim() !== passwordInput.value.trim()) {
+        showError(confirmInput, confirmError, "Passwords do not match");
+        valid = false;
+      }
+
+      // Stop form submit if invalid
+      if (!valid) {
+        e.preventDefault();
+      } else {
+        alert("Form submitted successfully!");
+      }
+    });
+
+    // Inline validation (while typing)
+    nameInput.addEventListener("input", () => {
+      if (nameInput.value.trim() !== "") {
+        clearError(nameInput, nameError);
+      }
+    });
+
+    emailInput.addEventListener("input", () => {
+      if (emailInput.value.trim() === "") {
+        showError(emailInput, emailError, "Email is required");
+      } else if (!isValidEmail(emailInput.value.trim())) {
+        showError(emailInput, emailError, "Enter a valid email");
+      } else {
+        clearError(emailInput, emailError);
+      }
+    });
+
+    passwordInput.addEventListener("input", () => {
+      if (passwordInput.value.trim().length >= 6) {
+        clearError(passwordInput, passwordError);
+      }
+    });
+
+    confirmInput.addEventListener("input", () => {
+      if (confirmInput.value.trim() === passwordInput.value.trim()) {
+        clearError(confirmInput, confirmError);
+      }
+    });
+  </script>
+</body>
+</html>
